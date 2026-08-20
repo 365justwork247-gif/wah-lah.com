@@ -88,9 +88,9 @@ frontend/node_modules/.cache/
 hello-fly/
 memory/test_credentials.md
 
-# Ignore backend temporary queues and generated previews
-backend/tmp/
-
 # Ensure editors and system files
 .DS_Store
 Thumbs.db
+
+# Lock files — use yarn.lock only
+package-lock.json

@@ -51,7 +51,7 @@ cd frontend && yarn install && yarn start
 
 ## Recommended Python Runtime for Development
 
-We recommend using Python 3.11.16 for local development to avoid build failures when compiling extensions (pydantic-core uses PyO3 and may not build cleanly on newer CPython like 3.14).
+**Python 3.11.16** is required for consistency across local development, Docker builds, and CI/CD.
 
 ### Using pyenv (recommended):
 
