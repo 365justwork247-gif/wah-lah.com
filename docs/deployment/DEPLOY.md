@@ -140,12 +140,12 @@ If `/api/health` returns 200, backend is live.
 2. Authorize Cloudflare to access your GitHub
 3. Select your `wah-lah` repo → **Begin setup**
 4. Build configuration:
-   - **Framework preset:** Create React App
+   - **Framework preset:** Vite
    - **Build command:** `cd frontend && yarn install --frozen-lockfile && yarn build`
-   - **Build output directory:** `frontend/build`
+   - **Build output directory:** `frontend/dist`
    - **Root directory:** *(leave blank — repo root)*
 5. **Environment variables** (production):
-   - `REACT_APP_BACKEND_URL` = `https://api.wah-lah.com` *(we'll point this in Step 5)*
+   - `VITE_BACKEND_URL` = `https://api.wah-lah.com` *(we'll point this in Step 5)*
    - `NODE_VERSION` = `20`
 6. **Save and Deploy**.
 

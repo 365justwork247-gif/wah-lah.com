@@ -70,6 +70,19 @@ db = client[os.environ.get("DB_NAME", "wahlah_prod")]
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
+cors_origins = [
+    origin.strip()
+    for origin in os.environ.get("CORS_ORIGINS", "http://localhost:3000").split(",")
+    if origin.strip()
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 @api_router.get("/health")
 async def health():
     # Liveness check must never block waiting for MongoDB.

@@ -45,9 +45,15 @@ services:
         sync: false
       - key: PERSONA_WEBHOOK_SECRET
         sync: false
-      - key: OPENAI_API_KEY
+      - key: CEREBRAS_API_KEY
         sync: false
-      - key: OPENAI_MODEL
+      - key: CEREBRAS_MODEL
+        value: llama-3.3-70b
+      - key: GENIE_FALLBACK_API_KEY
+        sync: false
+      - key: GENIE_FALLBACK_BASE_URL
+        value: https://api.openai.com/v1
+      - key: GENIE_FALLBACK_MODEL
         value: gpt-4o-mini
       - key: TELEGRAM_ENABLED
         value: "false"
@@ -56,6 +62,10 @@ services:
       - key: TELEGRAM_WEBHOOK_SECRET
         sync: false
       - key: TELEGRAM_ALLOWED_USERS
+        sync: false
+      - key: TELEGRAM_ESCALATION_ENABLED
+        value: "false"
+      - key: TELEGRAM_ESCALATION_CHAT_ID
         sync: false
       - key: PORT
         value: "10000"
