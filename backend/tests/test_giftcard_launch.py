@@ -19,7 +19,7 @@ import pytest
 import requests
 from pathlib import Path
 
-# Load backend .env so DB_NAME/MONGO_URL resolve the same as the server.
+# Load backend .env so DB_NAME/MONGODB_URI resolve the same as the server.
 try:
     from dotenv import load_dotenv
     load_dotenv(Path(__file__).resolve().parents[1] / ".env")
@@ -62,7 +62,7 @@ def _set_credits(user_id, amount):
     """Set a user's game_credits directly via mongosh. Test-only utility."""
     import subprocess
     # Use motor URL from env
-    mongo_url = os.environ.get("MONGO_URL", "mongodb://localhost:27017")
+    mongo_url = os.environ.get("MONGODB_URI", "mongodb://localhost:27017")
     db_name = os.environ.get("DB_NAME", "test_database")
     js = f'db.users.updateOne({{id:"{user_id}"}}, {{$set:{{game_credits:{int(amount)}}}}})'
     out = subprocess.run(

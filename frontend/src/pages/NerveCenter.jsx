@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { toast } from "sonner";
+import { BACKEND_URL } from "../config";
 import "./NerveCenter.css";
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const API = `${BACKEND_URL}/api`;
 
 const ASCII = String.raw`
 ███╗   ██╗███████╗██████╗ ██╗   ██╗███████╗     ██████╗███████╗███╗   ██╗████████╗███████╗██████╗

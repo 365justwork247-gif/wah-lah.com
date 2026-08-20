@@ -7,8 +7,8 @@ import axios from "axios";
 import DOMPurify from "dompurify";
 import { useNavigate } from "react-router-dom";
 import { Send, Mic, MicOff, Sparkles, RefreshCw, ArrowLeft, Wand2, Zap, Terminal } from "lucide-react";
+import { BACKEND_URL } from "../config";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 const QUICK_ASKS = [

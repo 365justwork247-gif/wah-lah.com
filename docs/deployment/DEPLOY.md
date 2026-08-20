@@ -81,21 +81,22 @@ Set production secrets — copy from your current `/app/backend/.env`:
 
 ```bash
 flyctl secrets set \
-  MONGO_URL='mongodb+srv://wahlah_app:YOUR_PASS@wah-lah-prod.xxxxx.mongodb.net/?retryWrites=true&w=majority' \
+   MONGODB_URI='mongodb+srv://wahlah_app:YOUR_PASS@wah-lah-prod.xxxxx.mongodb.net/?retryWrites=true&w=majority' \
   DB_NAME='sugar_city_sweeps' \
   JWT_SECRET='<generate a long random string>' \
   ADMIN_EMAIL='jrs092393@gmail.com' \
   ADMIN_PASSWORD='<your-16+-char-admin-password>' \
-  STRIPE_API_KEY='rk_live_...' \
   RESEND_API_KEY='re_...' \
   EMAIL_FROM='WAH-LAH <onboarding@resend.dev>' \
   CUSTOM_EMAIL_FROM='WAH-LAH <noreply@wah-lah.com>' \
   FRONTEND_URL='https://wah-lah.com' \
   CORS_ORIGINS='https://wah-lah.com,https://www.wah-lah.com' \
-  CARD_PAYMENT_TAG='$WahLah' \
-  CLOUDFLARE_API_TOKEN='cfut_...' \
-  CEREBRAS_API_KEY='csk-...' \
-  CEREBRAS_MODEL='qwen-3-235b-a22b-instruct-2507' \
+   BTC_GATEWAY_API_URL='https://btcpay.example.com' \
+   BTC_GATEWAY_API_KEY='...' \
+   BTCPAY_STORE_ID='...' \
+   BTC_WEBHOOK_SECRET='...' \
+   OPENAI_API_KEY='sk-...' \
+   OPENAI_MODEL='gpt-4o-mini' \
   PROXY_ENCRYPTION_KEY='<generate a 32-byte Fernet key with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())">' \
   PROXY_DEFAULT_PER_TRANSFER_CAP=500 \
   PROXY_DEFAULT_DAILY_CAP=5000 \
@@ -108,7 +109,8 @@ flyctl secrets set \
   CTR_THRESHOLD_USD=10000 \
   SAR_FREQ_WINDOW_HOURS=24 \
   SAR_FREQ_THRESHOLD=3 \
-  ENFORCE_CANONICAL_HOST=false
+   PERSONA_ENVIRONMENT='production' \
+   TELEGRAM_ENABLED=false
 ```
 
 Deploy:

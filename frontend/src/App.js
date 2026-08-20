@@ -13,8 +13,9 @@ import BossMode from "./pages/BossMode";
 import DepositCelebration from "./components/DepositCelebration";
 import LaunchChecklist from "./components/LaunchChecklist";
 import AdminGiftCards from "./components/AdminGiftCards";
+import { BACKEND_URL } from "./config";
+import GenieBubble from "./components/GenieBubble";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || "https://api.wah-lah.com";
 const API = `${BACKEND_URL}/api`;
 
 axios.defaults.withCredentials = true;
@@ -2346,6 +2347,7 @@ function App() {
             <Route path="/master-control/:platformId" element={<ProtectedRoute adminOnly><MasterControl /></ProtectedRoute>} />
           </Routes>
         </BrowserRouter>
+        <GenieBubble />
         <Toaster position="top-center" richColors />
       </div>
     </AuthProvider>

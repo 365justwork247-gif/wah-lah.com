@@ -9,5 +9,53 @@ services:
     envVars:
       - key: MONGODB_URI
         sync: false
+      - key: DB_NAME
+        value: wahlah_prod
+      - key: JWT_SECRET
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: CUSTOM_EMAIL_FROM
+        sync: false
+      - key: BTC_GATEWAY_API_URL
+        sync: false
+      - key: BTC_GATEWAY_API_KEY
+        sync: false
+      - key: BTCPAY_STORE_ID
+        sync: false
+      - key: BTC_WEBHOOK_SECRET
+        sync: false
+      - key: PERSONA_API_KEY
+        sync: false
+      - key: PERSONA_ENVIRONMENT
+        value: production
+      - key: PERSONA_TEMPLATE_ID_BASIC
+        sync: false
+      - key: PERSONA_TEMPLATE_ID_ENHANCED
+        sync: false
+      - key: PERSONA_WEBHOOK_SECRET
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: TELEGRAM_ENABLED
+        value: "false"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
+      - key: TELEGRAM_ALLOWED_USERS
+        sync: false
       - key: PORT
         value: "10000"

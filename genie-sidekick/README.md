@@ -1,7 +1,7 @@
 # Genie · Personal AI Sidekick
 
-Your own uncensored, multi-LLM AI sidekick. Magical persona, conversation memory,
-hot-swappable brains (Cerebras / Venice / Ollama), pluggable tools.
+Your own AI sidekick. Magical persona, conversation memory, one configured Genie
+model, and pluggable tools.
 
 A minimal, opinionated, deploy-anywhere FastAPI + React app. No bloat.
 
@@ -20,8 +20,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 # edit .env — at minimum set GENIE_ADMIN_EMAIL, GENIE_ADMIN_PASSWORD,
-# GENIE_JWT_SECRET, MONGO_URL
-# and ONE of: CEREBRAS_API_KEY, VENICE_API_KEY, OLLAMA_BASE_URL
+# GENIE_JWT_SECRET, MONGODB_URI, OPENAI_API_KEY, and OPENAI_MODEL
 uvicorn server:app --reload --port 8000
 ```
 
@@ -41,18 +40,9 @@ npm run dev
 
 Visit `http://localhost:5173`, log in with the admin email/password from your backend `.env`.
 
-## Brains (LLM providers)
+## Genie model
 
-Genie picks the first enabled provider in this priority order: **Ollama → Venice → Cerebras**.
-You can override per-message in the UI.
-
-| Provider | Speed | Censorship | Cost | Setup |
-|---|---|---|---|---|
-| **Cerebras** | 🚀 fastest | mild | very cheap | API key from [cloud.cerebras.ai](https://cloud.cerebras.ai) |
-| **Venice** | medium | none (uncensored by design) | $20/mo Pro | API key from [venice.ai/settings/api](https://venice.ai/settings/api) |
-| **Ollama** | depends on your hardware | depends on model | free | Run `ollama serve` locally; expose via tunnel for remote |
-
-Set whichever you want in `backend/.env`. Empty entries are skipped automatically.
+Set `OPENAI_API_KEY` and `OPENAI_MODEL` in `backend/.env`.
 
 ## Adding tools
 

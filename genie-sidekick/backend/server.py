@@ -41,7 +41,7 @@ JWT_TTL_HOURS = 12
 ADMIN_EMAIL = (os.environ.get("GENIE_ADMIN_EMAIL") or os.environ.get("ADMIN_EMAIL") or "").strip()
 ADMIN_PASSWORD = os.environ.get("GENIE_ADMIN_PASSWORD") or os.environ.get("ADMIN_PASSWORD") or ""
 
-MONGO_URL = os.environ.get("MONGO_URL", "mongodb://localhost:27017")
+MONGODB_URI = os.environ.get("MONGODB_URI", "mongodb://localhost:27017")
 DB_NAME = os.environ.get("DB_NAME", "genie_sidekick")
 
 CORS_ORIGINS = [o.strip() for o in os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
@@ -92,7 +92,7 @@ Don't call a tool when the Boss is asking a general life/personal/creative quest
 TOOL_PATTERN = re.compile(r"<<TOOL\s+name=([\w_]+)\s+args=(\{.*?\})\s*/>>", re.DOTALL)
 
 # ---------- db ----------
-mongo_client = AsyncIOMotorClient(MONGO_URL)
+mongo_client = AsyncIOMotorClient(MONGODB_URI)
 db = mongo_client[DB_NAME]
 
 # ---------- app ----------
@@ -141,34 +141,16 @@ class ChatRequest(BaseModel):
     provider: Optional[str] = None
 
 
-# ---------- providers ----------
+# ---------- provider ----------
 def provider_configs() -> Dict[str, Dict[str, Any]]:
     return {
-        "ollama": {
-            "enabled": bool(os.environ.get("OLLAMA_BASE_URL")),
-            "base_url": (os.environ.get("OLLAMA_BASE_URL", "").rstrip("/") + "/v1")
-            if os.environ.get("OLLAMA_BASE_URL")
-            else "",
-            "key": "ollama",
-            "model": os.environ.get("OLLAMA_MODEL", "dolphin-mixtral:8x7b"),
-            "label": "Ollama · Local",
-            "emoji": "🏠",
-        },
-        "venice": {
-            "enabled": bool(os.environ.get("VENICE_API_KEY")),
-            "base_url": "https://api.venice.ai/api/v1",
-            "key": os.environ.get("VENICE_API_KEY", ""),
-            "model": os.environ.get("VENICE_MODEL", "venice-uncensored"),
-            "label": "Venice · Uncensored",
-            "emoji": "🌊",
-        },
-        "cerebras": {
-            "enabled": bool(os.environ.get("CEREBRAS_API_KEY")),
-            "base_url": "https://api.cerebras.ai/v1",
-            "key": os.environ.get("CEREBRAS_API_KEY", ""),
-            "model": os.environ.get("CEREBRAS_MODEL", "qwen-3-235b-a22b-instruct-2507"),
-            "label": "Cerebras · Fast",
-            "emoji": "⚡",
+        "genie": {
+            "enabled": bool(os.environ.get("OPENAI_API_KEY")),
+            "base_url": "https://api.openai.com/v1",
+            "key": os.environ.get("OPENAI_API_KEY", ""),
+            "model": os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
+            "label": "Genie",
+            "emoji": "✦",
         },
     }
 
@@ -177,10 +159,7 @@ def pick_provider(override: Optional[str]) -> Optional[str]:
     cfgs = provider_configs()
     if override and override in cfgs and cfgs[override]["enabled"]:
         return override
-    for pid in ("ollama", "venice", "cerebras"):
-        if cfgs[pid]["enabled"]:
-            return pid
-    return None
+    return "genie" if cfgs["genie"]["enabled"] else None
 
 
 # ---------- tools ----------
@@ -226,7 +205,7 @@ genie_router = APIRouter(prefix="/api/genie", tags=["genie"])
 @genie_router.get("/providers")
 async def providers(user=Depends(get_current_user)):
     cfgs = provider_configs()
-    order = ["ollama", "venice", "cerebras"]
+    order = ["genie"]
     items = [
         {
             "id": p,
@@ -245,7 +224,7 @@ async def providers(user=Depends(get_current_user)):
 async def chat(req: ChatRequest, user=Depends(get_current_user)):
     chosen = pick_provider(req.provider)
     if not chosen:
-        raise HTTPException(500, "No LLM provider configured. Set CEREBRAS_API_KEY, VENICE_API_KEY, or OLLAMA_BASE_URL.")
+        raise HTTPException(500, "No LLM provider configured. Set OPENAI_API_KEY.")
     cfg = provider_configs()[chosen]
 
     llm = AsyncOpenAI(api_key=cfg["key"] or "none", base_url=cfg["base_url"])

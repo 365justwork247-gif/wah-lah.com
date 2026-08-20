@@ -28,6 +28,7 @@ import {
   Plus,
   Unlock,
 } from "lucide-react";
+import { BACKEND_URL } from "../config";
 import {
   LineChart,
   Line,
@@ -41,7 +42,6 @@ import {
   Legend,
 } from "recharts";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 // ============= SHARED STYLE =============

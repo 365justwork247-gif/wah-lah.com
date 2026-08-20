@@ -6,8 +6,8 @@
 import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import { CheckCircle2, AlertTriangle, XCircle, RefreshCw, Rocket } from "lucide-react";
+import { BACKEND_URL } from "../config";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 const statusIcon = (s) => {

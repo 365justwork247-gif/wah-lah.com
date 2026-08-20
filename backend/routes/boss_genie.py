@@ -336,14 +336,8 @@ def build_boss_router(db, get_admin_user):
             "git_sha": sha,
             "git_branch": branch,
             "env": {
-                "has_stripe_live": os.environ.get("STRIPE_API_KEY", "").startswith(("sk_live", "rk_live")),
                 "has_resend": bool(os.environ.get("RESEND_API_KEY")),
-                "has_llm_key": bool(
-                    os.environ.get("OPENAI_API_KEY")
-                    or os.environ.get("CEREBRAS_API_KEY")
-                    or os.environ.get("VENICE_API_KEY")
-                    or os.environ.get("OLLAMA_BASE_URL")
-                ),
+                "has_llm_key": bool(os.environ.get("OPENAI_API_KEY")),
                 "frontend_url": os.environ.get("FRONTEND_URL", ""),
             },
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -359,10 +353,10 @@ def build_boss_router(db, get_admin_user):
             "target": target,
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "checklist": [
-                "1. Export MongoDB: `mongodump --uri=$MONGO_URL --archive=wahlah.archive`",
+                "1. Export MongoDB: `mongodump --uri=$MONGODB_URI --archive=wahlah.archive`",
                 "2. Commit current tree (already in /app)",
                 f"3. Create {target} app pointing to repo with the Dockerfile/Procfile in /app",
-                "4. Copy all /app/backend/.env keys into the target's env vars (rotate STRIPE_API_KEY first)",
+                "4. Copy the documented /app/.env keys into the target's env vars",
                 "5. On target first boot run `playwright install chromium`",
                 "6. Verify /api/health and /api/ext/pool/admin/health return 200",
                 "7. Switch DNS to new host",
@@ -432,16 +426,12 @@ def build_boss_router(db, get_admin_user):
 
     async def tool_launch_readiness(_args):
         """Run the same checks as /api/ext/launch-checklist but inline."""
-        sk = os.environ.get("STRIPE_API_KEY", "")
-
         # OFAC freshness check
         ofac_meta = await db.ofac_refreshes.find_one(sort=[("refreshed_at", -1)])
         ofac_fresh = False
         if ofac_meta:
             ofac_fresh = ofac_meta["refreshed_at"] > (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
 
-        stripe_live = sk.startswith(("sk_live_", "rk_live_"))
-        whsec = os.environ.get("STRIPE_WEBHOOK_SECRET", "").startswith("whsec_")
         games = await db.games.count_documents({"is_active": True})
         active_pool = await db.distributor_proxies.count_documents({"status": "active"})
         try:
@@ -457,9 +447,7 @@ def build_boss_router(db, get_admin_user):
             pw_ready = False
 
         return {
-            "stripe_live": stripe_live,
             "ofac_fresh": ofac_fresh,
-            "stripe_webhook_verified": whsec,
             "active_games": games,
             "active_proxies": active_pool,
             "btc_payouts_enabled": flags.get("btc_payouts_enabled"),
@@ -718,31 +706,15 @@ def build_boss_router(db, get_admin_user):
 
     # ---- ROUTES ----
     def _provider_configs():
-        """Return a dict of provider_id -> {enabled, base_url, key, model, label, emoji}."""
+        """Return the single configured OpenAI-compatible Genie provider."""
         return {
-            "ollama": {
-                "enabled": bool(os.environ.get("OLLAMA_BASE_URL")),
-                "base_url": (os.environ.get("OLLAMA_BASE_URL", "").rstrip("/") + "/v1") if os.environ.get("OLLAMA_BASE_URL") else "",
-                "key": "ollama",
-                "model": os.environ.get("OLLAMA_MODEL", "dolphin-mixtral:8x7b"),
-                "label": "Ollama · Local",
-                "emoji": "🏠",
-            },
-            "venice": {
-                "enabled": bool(os.environ.get("VENICE_API_KEY")),
-                "base_url": "https://api.venice.ai/api/v1",
-                "key": os.environ.get("VENICE_API_KEY", ""),
-                "model": os.environ.get("VENICE_MODEL", "venice-uncensored"),
-                "label": "Venice · Uncensored",
-                "emoji": "🌊",
-            },
-            "cerebras": {
-                "enabled": bool(os.environ.get("CEREBRAS_API_KEY")),
-                "base_url": "https://api.cerebras.ai/v1",
-                "key": os.environ.get("CEREBRAS_API_KEY", ""),
-                "model": os.environ.get("CEREBRAS_MODEL", "qwen-3-235b-a22b-instruct-2507"),
-                "label": "Cerebras · Fast",
-                "emoji": "⚡",
+            "genie": {
+                "enabled": bool(os.environ.get("OPENAI_API_KEY")),
+                "base_url": "https://api.openai.com/v1",
+                "key": os.environ.get("OPENAI_API_KEY", ""),
+                "model": os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
+                "label": "Genie",
+                "emoji": "✦",
             },
         }
 
@@ -768,22 +740,14 @@ def build_boss_router(db, get_admin_user):
 
     @router.post("/chat")
     async def boss_chat(req: ChatRequest, admin=Depends(get_admin_user)):
-        # Provider selection — honor explicit override from the UI switcher.
-        # Fall back to auto-priority: Ollama > Venice > Cerebras.
+        # Keep the provider response stable for the admin UI while using one backend.
         cfgs = _provider_configs()
-        chosen = None
-        if req.provider and req.provider in cfgs and cfgs[req.provider]["enabled"]:
-            chosen = req.provider
-        else:
-            for pid in ("ollama", "venice", "cerebras"):
-                if cfgs[pid]["enabled"]:
-                    chosen = pid
-                    break
+        chosen = "genie" if cfgs["genie"]["enabled"] else None
 
         if not chosen:
             raise HTTPException(
                 status_code=500,
-                detail="No LLM provider configured. Set CEREBRAS_API_KEY, VENICE_API_KEY, or OLLAMA_BASE_URL."
+                detail="No LLM provider configured. Set OPENAI_API_KEY."
             )
 
         pcfg = cfgs[chosen]

@@ -17,9 +17,9 @@ from pymongo import MongoClient
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
 
-uri = os.getenv("MONGODB_URI") or os.getenv("MONGO_URL") or os.getenv("MONGO_URI")
+uri = os.getenv("MONGODB_URI")
 if not uri:
-    raise SystemExit("ERROR: MONGODB_URI, MONGO_URL, or MONGO_URI is not set in .env")
+    raise SystemExit("ERROR: MONGODB_URI is not set in .env")
 
 db_name = os.getenv("DB_NAME", "wahlah_prod")
 email = input("Admin email [admin@wah-lah.com]: ").strip().lower() or "admin@wah-lah.com"

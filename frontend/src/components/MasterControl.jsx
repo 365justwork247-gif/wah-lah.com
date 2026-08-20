@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
+import { BACKEND_URL } from '../config';
 import { 
   Activity, 
   Zap, 
@@ -19,7 +20,7 @@ import {
   Clock
 } from 'lucide-react';
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const API = `${BACKEND_URL}/api`;
 
 /**
  * MASTER CONTROL PANEL

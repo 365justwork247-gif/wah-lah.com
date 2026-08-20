@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Process both Telegram and WhatsApp queued updates.
-Reads backend/tmp/telegram_queue.jsonl and backend/tmp/whatsapp_queue.jsonl (if present),
-calls OpenRouter to generate patches, applies them safely with agent_bridge, runs build/tests,
+"""Process Telegram queued updates.
+Reads backend/tmp/telegram_queue.jsonl, calls the configured Genie model to generate patches,
+applies them safely with agent_bridge, runs build/tests,
 and creates PRs via gh CLI. Designed for manual run or as a worker.
 """
 import os
@@ -13,20 +13,16 @@ import logging
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from services.agent_bridge import call_openrouter_system, apply_patch_and_create_pr
+from services.agent_bridge import call_genie_model, apply_patch_and_create_pr
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger('process_message_queues')
 
 ROOT = Path(__file__).resolve().parents[1]
 TELEGRAM_QUEUE = ROOT / 'tmp' / 'telegram_queue.jsonl'
-WHATSAPP_QUEUE = ROOT / 'tmp' / 'whatsapp_queue.jsonl'
-
 queues = []
 if TELEGRAM_QUEUE.exists():
     queues.append(('telegram', TELEGRAM_QUEUE))
-if WHATSAPP_QUEUE.exists():
-    queues.append(('whatsapp', WHATSAPP_QUEUE))
 
 if not queues:
     logger.info('No queue files found; nothing to do')
@@ -67,10 +63,6 @@ for qname, qfile in queues:
                 text = message.get('text') or message.get('caption') or ''
                 user = message.get('from', {})
                 username = user.get('username') or user.get('first_name') or 'telegram-user'
-            else:  # whatsapp
-                text = rec.get('text') or ''
-                username = rec.get('from_user') or rec.get('from') or 'whatsapp-user'
-
             if not text:
                 logger.info('No text in message; skipping')
                 continue
@@ -80,11 +72,11 @@ for qname, qfile in queues:
                 "Context: repository root is available. If the change requires adding or updating assets, include a note and list required filenames. "
                 "Produce a unified git diff (patch) that implements the requested change. If change is large, prefer minimal safe edits. Respond ONLY with the patch."
             )
-            logger.info('Calling OpenRouter for generated patch')
+            logger.info('Calling Genie model for generated patch')
             try:
-                patch = call_openrouter_system(prompt)
+                patch = call_genie_model(prompt)
             except Exception as e:
-                logger.error(f'OpenRouter call failed: {e}')
+                logger.error(f'Genie model call failed: {e}')
                 continue
 
             # strip markdown fences if present
