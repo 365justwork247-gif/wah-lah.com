@@ -9,7 +9,6 @@ import MasterControl from "./components/MasterControl";
 import LandingPage from "./LandingPage";
 import { ForgotPasswordPage, ResetPasswordPage, SettingsPage, AdminExtensions } from "./pages/Extensions";
 import NerveCenter from "./pages/NerveCenter";
-import BossMode from "./pages/BossMode";
 import DepositCelebration from "./components/DepositCelebration";
 import LaunchChecklist from "./components/LaunchChecklist";
 import AdminGiftCards from "./components/AdminGiftCards";
@@ -2341,7 +2340,6 @@ function App() {
             <Route path="/payment/cancel" element={<ProtectedRoute><PaymentCancel /></ProtectedRoute>} />
             <Route path="/admin" element={<ProtectedRoute adminOnly><AdminPanel /></ProtectedRoute>} />
             <Route path="/admin/nerve-center" element={<ProtectedRoute adminOnly><NerveCenter /></ProtectedRoute>} />
-            <Route path="/boss" element={<ProtectedRoute adminOnly><BossMode /></ProtectedRoute>} />
             <Route path="/admin/extensions" element={<Navigate to="/admin" replace />} />
             <Route path="/master-control" element={<ProtectedRoute adminOnly><MasterControlHub /></ProtectedRoute>} />
             <Route path="/master-control/:platformId" element={<ProtectedRoute adminOnly><MasterControl /></ProtectedRoute>} />

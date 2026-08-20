@@ -6,8 +6,9 @@ These names were found in templates, legacy modules, disabled integrations, or o
 
 - `WHATSAPP_ENABLED`, `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_PHONE_ID`: WhatsApp router and queue support removed.
 - `SUGAR_SWEEPS_USERNAME`, `SUGAR_SWEEPS_PASSWORD`, `SUGAR_SWEEPS_URL`, `SUGAR_SWEEPS_SESSION`: dedicated Sugar Sweeps bridge removed. The distributor hub registry still contains a legacy `sugar_sweeps` hub label/default for existing records; that is an application data concern, not a credential source.
-- `OPENROUTER_API_KEY`, `OPENROUTER_API_URL`, `OPENROUTER_MODEL`: OpenRouter was replaced by the single `OPENAI_API_KEY` / `OPENAI_MODEL` Genie configuration.
-- `CEREBRAS_API_KEY`, `CEREBRAS_MODEL`, `VENICE_API_KEY`, `VENICE_MODEL`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `EMERGENT_LLM_KEY`: duplicate or legacy Genie provider configuration removed from the deployed app.
+- `OPENROUTER_API_KEY`, `OPENROUTER_API_URL`, `OPENROUTER_MODEL`: legacy Telegram patch-worker configuration removed.
+- `OPENAI_API_KEY`, `OPENAI_MODEL`: not used as the primary provider; OpenAI may be configured only through the `GENIE_FALLBACK_*` variables.
+- `VENICE_API_KEY`, `VENICE_MODEL`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `EMERGENT_LLM_KEY`: duplicate or legacy Genie provider configuration removed.
 - `STRIPE_API_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`: Stripe code and readiness checks removed; payments are BTCPay/crypto based.
 
 ## Replaced aliases
@@ -16,7 +17,7 @@ These names were found in templates, legacy modules, disabled integrations, or o
 - `JWT_SECRET_KEY`: use `JWT_SECRET`.
 - `BTCPAY_API_URL`, `BTCPAY_API_KEY`: the live payout code reads `BTC_GATEWAY_API_URL` and `BTC_GATEWAY_API_KEY`.
 - `BTCPAY_WEBHOOK_SECRET`: the platform configuration points to `BTC_WEBHOOK_SECRET`.
-- `GENIE_ADMIN_EMAIL`, `GENIE_ADMIN_PASSWORD`, `GENIE_JWT_SECRET`: these belonged to the separate `genie-sidekick` app, not the deployed WAH-LAH backend; use the core admin/JWT variables for this app.
+- `GENIE_ADMIN_EMAIL`, `GENIE_ADMIN_PASSWORD`, `GENIE_JWT_SECRET`: these belonged to the retired standalone `genie-sidekick` app; use the core admin/JWT variables for this app.
 
 ## Not runtime reads in the deployed image
 

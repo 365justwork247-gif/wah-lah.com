@@ -95,8 +95,11 @@ flyctl secrets set \
    BTC_GATEWAY_API_KEY='...' \
    BTCPAY_STORE_ID='...' \
    BTC_WEBHOOK_SECRET='...' \
-   OPENAI_API_KEY='sk-...' \
-   OPENAI_MODEL='gpt-4o-mini' \
+   CEREBRAS_API_KEY='csk-...' \
+   CEREBRAS_MODEL='llama-3.3-70b' \
+   GENIE_FALLBACK_API_KEY='sk-...' \
+   GENIE_FALLBACK_BASE_URL='https://api.openai.com/v1' \
+   GENIE_FALLBACK_MODEL='gpt-4o-mini' \
   PROXY_ENCRYPTION_KEY='<generate a 32-byte Fernet key with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())">' \
   PROXY_DEFAULT_PER_TRANSFER_CAP=500 \
   PROXY_DEFAULT_DAILY_CAP=5000 \
@@ -110,7 +113,9 @@ flyctl secrets set \
   SAR_FREQ_WINDOW_HOURS=24 \
   SAR_FREQ_THRESHOLD=3 \
    PERSONA_ENVIRONMENT='production' \
-   TELEGRAM_ENABLED=false
+   TELEGRAM_ENABLED=false \
+   TELEGRAM_ESCALATION_ENABLED=false \
+   TELEGRAM_ESCALATION_CHAT_ID='...'
 ```
 
 Deploy:
